@@ -199,6 +199,21 @@ async function transformModule(entryPath: string, entry: TransformEntry, entryDi
     }
   }
 
+  if (entry.rewriteDynamicImportExtensions) {
+    for (const dynamicImport of parsed.module.dynamicImports) {
+      const { start, end } = dynamicImport.moduleRequest;
+      const match = sourceText.slice(start, end).match(/^(['"])(.*?)\1$/);
+      if (!match) {
+        continue;
+      }
+      const moduleId = match[2];
+      if (moduleId.endsWith(".mjs")) {
+        continue;
+      }
+      rewriteSpecifier({ value: moduleId, start, end });
+    }
+  }
+
   sourceText = magicString.toString();
 
   let emitDeclaration = entry.dts ?? true;

@@ -19,6 +19,7 @@ describe("obuild", () => {
         { type: "bundle", input: ["src/index", "src/cli"] },
         { type: "transform", input: "src/runtime", outDir: "dist/runtime" },
         "src/utils.ts",
+        { type: "transform", input: "src/runtime-dynamic", outDir: "dist/runtime-dynamic", rewriteDynamicImportExtensions: true },
       ],
     });
   });
@@ -36,6 +37,11 @@ describe("obuild", () => {
         "index.d.mts",
         "index.mjs",
         "runtime",
+        "runtime-dynamic",
+        "runtime-dynamic/index.d.mts",
+        "runtime-dynamic/index.mjs",
+        "runtime-dynamic/test.d.mts",
+        "runtime-dynamic/test.mjs",
         "runtime/broken.mjs",
         "runtime/index.d.mts",
         "runtime/index.mjs",
@@ -65,6 +71,11 @@ describe("obuild", () => {
   test("runtime .dts files use .mjs extension", async () => {
     const runtimeIndexMts = await readFile(new URL("runtime/index.d.mts", distDir), "utf8");
     expect(runtimeIndexMts).contain("./test.mjs");
+  });
+
+  test("runtime dynamic import contains .mjs extension", async () => {
+    const runtimeIndexMjs = await readFile(new URL("runtime-dynamic/index.mjs", distDir), "utf8");
+    expect(runtimeIndexMjs).contain("./test.mjs");
   });
 
   test("# imports are external", async () => {

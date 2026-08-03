@@ -112,6 +112,11 @@ export type TransformEntry = _BuildEntry & {
    * If sets to `false`, or if the function returns `false`, declaration files won't be emitted for the module.
    */
   dts?: boolean | ((filePath: string) => boolean | Promise<boolean>);
+
+  /**
+   * When set to `true`, it will change `.ts` extensions to `.mjs`.
+   */
+  rewriteDynamicImportExtensions?: boolean;
 };
 
 export type BuildEntry = BundleEntry | TransformEntry;
